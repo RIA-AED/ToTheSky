@@ -8,7 +8,11 @@
     "ChainConveyorPackageBanMixin",
     "ContactChunkMigrationMixin",
     "CopycatBlockEntityDataFixMixin",
+    "DumplingCookingPotMixin",
     "FrogportChainTargetMixin"
+  ],
+  "client": [
+    "client.ArcadeSnakeAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

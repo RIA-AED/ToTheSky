@@ -1,6 +1,7 @@
 package com.fst.tothesky.registry;
 
 import com.fst.tothesky.ToTheSky;
+import com.fst.tothesky.item.DumplingWrapperItem;
 import com.fst.tothesky.item.SpecialFoodItems;
 import com.fst.tothesky.item.TooltipBlockItem;
 import com.fst.tothesky.item.TooltipItem;
@@ -158,14 +159,14 @@ public final class ModItems {
                     .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 1200, 0), 1.0f)
                     .alwaysEat()
                     .build())));
-    // ---------------- 饺子（仅注册；玩法逻辑仍由脚本提供） ----------------
-    /** 饺子皮：脚本侧长按包制 */
-    public static final RegistryObject<Item> DUMPLING_WRAPPER = simple("dumpling_wrapper", 0);
+    // ---------------- 饺子 ----------------
+    public static final RegistryObject<Item> DUMPLING_WRAPPER = ITEMS.register("dumpling_wrapper",
+            () -> new DumplingWrapperItem(new Item.Properties()));
     /** 生饺子：带 filling/author NBT，8 个加碗可合成一盘生饺子 */
-    public static final RegistryObject<Item> RAW_DUMPLING = simple("raw_dumpling", 0);
+    public static final RegistryObject<Item> RAW_DUMPLING = simple("raw_dumpling", 1);
     /** 一盘生饺子（不可堆叠） */
     public static final RegistryObject<Item> RAW_DUMPLING_PLATE = ITEMS.register("raw_dumpling_plate",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> new TooltipItem(new Item.Properties().stacksTo(1), "raw_dumpling_plate", 1));
     /** 饺子：数值对齐旧 kjs（4 饥饿 / 1.0 饱和度 / 快速进食）；吃下后按馅料生效 */
     public static final RegistryObject<Item> COOKED_DUMPLING = ITEMS.register("cooked_dumpling",
             () -> new com.fst.tothesky.item.CookedDumplingItem(new Item.Properties().food(new FoodProperties.Builder()

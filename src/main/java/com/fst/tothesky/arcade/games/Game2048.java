@@ -1,6 +1,7 @@
 package com.fst.tothesky.arcade.games;
 
-import com.mrh0.buildersaddition.arcade.ArcadeGame;
+import com.fst.tothesky.arcade.RankedArcadeGame;
+import com.fst.tothesky.arcade.leaderboard.ArcadeGameId;
 import com.mrh0.buildersaddition.arcade.ArcadeScreen;
 import com.mrh0.buildersaddition.tileentity.ArcadeTileEntity;
 
@@ -20,7 +21,7 @@ import java.util.Random;
  * 屏幕上的文字全部为 ASCII（字体按单字节字符渲染）。
  * 只在物理客户端加载，见 {@code com.fst.tothesky.arcade.ArcadeGames}。
  */
-public final class Game2048 extends ArcadeGame {
+public final class Game2048 extends RankedArcadeGame {
 
     /** 棋盘边长（4x4）。 */
     private static final int SIZE = 4;
@@ -58,7 +59,7 @@ public final class Game2048 extends ArcadeGame {
     private boolean showWin;
 
     public Game2048(ArcadeScreen s, ArcadeTileEntity te) {
-        super(s, te);
+        super(s, te, ArcadeGameId.GAME_2048);
     }
 
     @Override
@@ -69,6 +70,7 @@ public final class Game2048 extends ArcadeGame {
 
     /** 重开：清空棋盘、放两个初始块、画首屏。 */
     private void restart() {
+        resetLeaderboard();
         for (int row = 0; row < SIZE; row++) {
             for (int col = 0; col < SIZE; col++) {
                 board[row][col] = 0;
@@ -85,6 +87,9 @@ public final class Game2048 extends ArcadeGame {
 
     @Override
     public void onKeyPressed(int key) {
+        if (leaderboardKeyPressed(key)) {
+            return;
+        }
         super.onKeyPressed(key);
         if (key == KEY_R) {
             restart();
@@ -120,6 +125,14 @@ public final class Game2048 extends ArcadeGame {
         }
         gameOver = !hasMove();
         render();
+        if (gameOver) {
+            finishLeaderboard(score, true);
+        }
+    }
+
+    @Override
+    public void frame(long time) {
+        leaderboardFrame(time);
     }
 
     /**

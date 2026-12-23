@@ -10,13 +10,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Random;
 
 /**
- * 饺子命名器：按馅料确定性地生成前缀、评语、颜色与烹饪时长。
+ * 饺子命名器：按馅料确定性地生成前缀、评语与颜色。
  * 移植自 {@code dumpling_making.js} 的 {@code dumpling$processNBT}。
  *
  * <p>随机种子与抽取顺序都按脚本原样复刻，因此**同一馅料在脚本与模组里得到同一个名字**：
  * 脚本的种子串是 {@code 物品 id}（NBT 为空）或 {@code id + " " + tag.getAsString()}，
- * 抽取顺序为 颜色 → 前缀 → 时长 → 评语。改动其中任何一处都会让盘子里拿出的饺子
- * 与锅里煮出的饺子重名不上。
+ * 取评语前保留旧脚本的随机序列位置，使同一馅料仍得到原来的评语。
  */
 public final class DumplingNamer {
     private DumplingNamer() {
@@ -26,9 +25,8 @@ public final class DumplingNamer {
      * @param prefix       名称前缀（如 "热腾腾的"）
      * @param trait        评语（金色 lore）
      * @param color        名称颜色 RGB
-     * @param processTicks 烹饪时长（tick）
      */
-    public record Profile(String prefix, String trait, int color, int processTicks) {
+    public record Profile(String prefix, String trait, int color) {
     }
 
     /** 为单个馅料生成档案；馅料为空返回 null */
@@ -37,8 +35,9 @@ public final class DumplingNamer {
         if (filling.isEmpty()) {
             return null;
         }
-        boolean isFood = filling.getItem().isEdible();
-        boolean negative = isFood && hasNegativeEffect(filling.getItem().getFoodProperties(filling, null));
+        FoodProperties food = filling.getFoodProperties(null);
+        boolean isFood = filling.isEdible() || food != null;
+        boolean negative = hasNegativeEffect(food);
 
         Random random = new Random(seedOf(filling));
 
@@ -54,9 +53,9 @@ public final class DumplingNamer {
 
         int color = random.nextInt(0xFFFFFF);
         String prefix = prefixPool[random.nextInt(prefixPool.length)];
-        int processTicks = 50 + random.nextInt(201);
+        random.nextInt(201); // 跳过旧版时长抽取，保持评语不变。
         String trait = traitPool[random.nextInt(traitPool.length)];
-        return new Profile(prefix, trait, color, processTicks);
+        return new Profile(prefix, trait, color);
     }
 
     /** 脚本的种子串：无 NBT 用 id，有 NBT 用 {@code id + " " + SNBT} */

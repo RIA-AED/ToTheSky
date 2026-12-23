@@ -1,0 +1,9 @@
+{
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "farmersdelight" }
+  ],
+  "type": "farmersdelight:cutting",
+  "ingredients": [{ "tag": "forge:dough" }],
+  "tool": { "item": "minecraft:stick" },
+  "result": [{ "item": "tothesky:dumpling_wrapper", "count": 8 }]
+}

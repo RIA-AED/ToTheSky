@@ -1,10 +1,10 @@
 package com.fst.tothesky.arcade.games;
 
-import com.mrh0.buildersaddition.arcade.ArcadeGame;
+import com.fst.tothesky.arcade.RankedArcadeGame;
+import com.fst.tothesky.arcade.leaderboard.ArcadeGameId;
 import com.mrh0.buildersaddition.arcade.ArcadeScreen;
 import com.mrh0.buildersaddition.tileentity.ArcadeTileEntity;
 import java.util.Arrays;
-import net.minecraft.client.Minecraft;
 
 /**
  * BuildersAddition 街机上的俄罗斯方块（40 x 25 字符屏，每格 8px）。
@@ -21,10 +21,9 @@ import net.minecraft.client.Minecraft;
  * <p>节奏：{@link #frame(long)} 每个客户端 tick（20/s）调用一次，重力用 {@code time} 取模驱动；
  * 所有状态变化后整屏重绘（1000 格，20fps 下开销可忽略）。
  *
- * <p>注意：关闭街机 GUI 后方块实体仍在 tick，因此 {@code frame} 开头必须检查
- * {@code Minecraft.getInstance().screen == null} 直接返回。
+ * <p>关闭街机 GUI 后方块实体仍在 tick，由排行榜基类检查当前街机界面并暂停。
  */
-public final class TetrisGame extends ArcadeGame {
+public final class TetrisGame extends RankedArcadeGame {
 
     // ---------------------------------------------------------------- 屏幕与井的几何
 
@@ -123,7 +122,7 @@ public final class TetrisGame extends ArcadeGame {
     private boolean gameOver;
 
     public TetrisGame(ArcadeScreen s, ArcadeTileEntity te) {
-        super(s, te);
+        super(s, te, ArcadeGameId.TETRIS);
         // 先备好一个可玩的局面，即使 start() 之前就有人调 frame() 也不会空指针。
         this.nextType = randomType();
         this.spawnPiece();
@@ -140,7 +139,7 @@ public final class TetrisGame extends ArcadeGame {
     @Override
     public void frame(long time) {
         // 关闭 GUI 后方块实体仍在 tick，此时不应继续推进游戏（也不该重绘别人的画面）。
-        if (Minecraft.getInstance().screen == null) {
+        if (leaderboardFrame(time)) {
             return;
         }
         super.frame(time);
@@ -150,10 +149,16 @@ public final class TetrisGame extends ArcadeGame {
             }
         }
         this.render();
+        if (this.gameOver) {
+            finishLeaderboard(this.score, true);
+        }
     }
 
     @Override
     public void onKeyPressed(int key) {
+        if (leaderboardKeyPressed(key)) {
+            return;
+        }
         super.onKeyPressed(key);
         if (key == KEY_R) {
             this.reset();
@@ -177,11 +182,15 @@ public final class TetrisGame extends ArcadeGame {
             this.hardDrop();
         }
         this.render();
+        if (this.gameOver) {
+            finishLeaderboard(this.score, true);
+        }
     }
 
     // ---------------------------------------------------------------- 规则
 
     private void reset() {
+        resetLeaderboard();
         for (int row = 0; row < ROWS; row++) {
             Arrays.fill(this.board[row], 0);
         }

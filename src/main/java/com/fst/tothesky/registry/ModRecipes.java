@@ -1,6 +1,7 @@
 package com.fst.tothesky.registry;
 
 import com.fst.tothesky.ToTheSky;
+import com.fst.tothesky.recipe.DumplingPlateRecipe;
 import com.fst.tothesky.recipe.PackedColorsRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
@@ -15,6 +16,10 @@ public final class ModRecipes {
     public static final RegistryObject<RecipeSerializer<PackedColorsRecipe>> PACKED_COLORS =
             RECIPE_SERIALIZERS.register("packed_colors",
                     () -> new SimpleCraftingRecipeSerializer<>(PackedColorsRecipe::new));
+
+    public static final RegistryObject<RecipeSerializer<DumplingPlateRecipe>> DUMPLING_PLATE =
+            RECIPE_SERIALIZERS.register("dumpling_plate",
+                    () -> new SimpleCraftingRecipeSerializer<>(DumplingPlateRecipe::new));
 
     private ModRecipes() {
     }

@@ -12,11 +12,14 @@
 - [ ] **饺子（世界 + 物品栏 NBT 不丢）**：
   - 物品栏/箱子里的 `kubejs:raw_dumpling`（带 filling/author）、`cooked_dumpling`、`dumpling_wrapper`、`raw_dumpling_plate`、`cooked_dumpling_plate` 变 `tothesky:` 同名物品，馅料/厨师/自定义名/lore 原样保留
   - 世界里已放置的一盘熟饺子（`kubejs:cooked_dumpling_plate`）显示为 tothesky 方块，`bite`/`facing` 保持
-  - 通过 厨锅/森罗汤锅 的脚本流程（`dumpling_making.js`）走一遍包制→煮→放置→取食，确认注册可用
+  - 按[切换说明](dumplings.md)停用饺子脚本，确认旧版不带 `Count` 的馅料可以煮制、取出和食用
+- [ ] **手持包制** 砧板用木棍处理面团得到 8 张皮，砧板上的皮不能再包馅。主手拿皮、副手拿馅，长按右键时应看到砂纸打磨动作，松手不扣材料。满 16 tick 后只消耗一张皮和一份馅料，保留馅料自定义名称和厨师。用生熟饺子及盘子包馅应被拒绝
+- [ ] **装盘** 8 格不同馅料的生饺子加一摞碗应只消耗 1 个碗
+- [ ] **农夫乐事厨锅** 分别右键下单只和整盘，核对两者均固定为 400 tick（正常 20 TPS 下 20 秒）的时间提示和进度条、原料弹出、完成音效和粒子。撤火或取走原料应中止，区块重载后保留有效进度。连续煮不同馅料时应分开出餐。普通厨锅配方仍能正常工作
 - [ ] **一盘熟饺子取食（`CookedDumplingPlateBlock.use`）**：右键逐个取出，每次 1 只且 `bite` +1，模型随 {bite} 显示剩余数量；第 8 只取完后 `bite=8`，再右键返还 1 个碗并移除方块；手持另一盘饺子右键时不取食、正常放置；副手右键不触发
 - [ ] **吃熟饺子按馅料生效（`CookedDumplingItem`）**：
   - 可食用馅料（苹果/面包/金苹果/甜菜汤等）：玩家真的吃下该馅料——食物值按馅料增加，金苹果给吸收+再生、腐肉给饥饿，甜菜汤返还碗，紫颂果等自定义 `finishUsingItem` 逻辑同样生效
-  - 不可食用馅料（钻石等）：原样给到手中（背包满则掉落）
+  - 普通不可食用馅料（钻石等）原样返还，背包满则掉落。TNT 馅点燃后会伤害实体，不破坏方块
   - 带馅的饺子吃下后仍按旧 kjs 的 `dumpling_making.js` 包制流程得到的 NBT 生效
 - [ ] **Copycats+ 伪装板材质（`CopycatBlockEntityDataFixMixin`）**：旧存档里被 Crystal Clear 重映射过的伪装板（`consumedItem` 已是 `tothesky:xxx_glass_casing`、`material` 仍是 `minecraft:air` 那种）加载后**渲染出正确材质**而非空气；多状态（`material_data.properties` / `bottom`/`top` 命名键）整体只给第一个材质、其余位置也回填成型。每区块只处理一次（`data/tothesky_copycat_fix.dat` 记 region 位图），第二次进同一区块不再扫描；修复过程**无任何日志**（搜 `CopycatFix` 应为 0 条）
 - [ ] **已放置方块保留**：旧存档里的售货机/扭蛋机/披萨/拉面/酒坊机器/鸡尾酒杯，外观与位置完好（同名 remap 生效）

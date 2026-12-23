@@ -134,6 +134,21 @@
         "bite=8,facing=west": {
             "model": "tothesky:block/cooked_dumpling_plate_8",
             "y": 270
+        },
+        "bite=9,facing=north": {
+            "model": "tothesky:block/cooked_dumpling_plate_8"
+        },
+        "bite=9,facing=east": {
+            "model": "tothesky:block/cooked_dumpling_plate_8",
+            "y": 90
+        },
+        "bite=9,facing=south": {
+            "model": "tothesky:block/cooked_dumpling_plate_8",
+            "y": 180
+        },
+        "bite=9,facing=west": {
+            "model": "tothesky:block/cooked_dumpling_plate_8",
+            "y": 270
         }
     }
 }

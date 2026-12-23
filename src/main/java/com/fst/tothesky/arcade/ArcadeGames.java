@@ -27,6 +27,7 @@ public final class ArcadeGames {
             return;
         }
 
+        RankedBuiltinGames.register(manager);
         manager.add(TetrisGame::new, "tothesky_tetris");
         manager.add(MinesweeperGame::new, "tothesky_minesweeper");
         manager.add(Game2048::new, "tothesky_2048");

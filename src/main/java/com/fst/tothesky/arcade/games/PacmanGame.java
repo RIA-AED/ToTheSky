@@ -1,12 +1,12 @@
 package com.fst.tothesky.arcade.games;
 
-import com.mrh0.buildersaddition.arcade.ArcadeGame;
+import com.fst.tothesky.arcade.RankedArcadeGame;
+import com.fst.tothesky.arcade.leaderboard.ArcadeGameId;
 import com.mrh0.buildersaddition.arcade.ArcadeScreen;
 import com.mrh0.buildersaddition.tileentity.ArcadeTileEntity;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Random;
-import net.minecraft.client.Minecraft;
 
 /**
  * BuildersAddition 街机上的吃豆人。
@@ -15,8 +15,7 @@ import net.minecraft.client.Minecraft;
  * 28x21 迷你迷宫（{@link #MAZE}），放在屏幕 (1,2) 起的位置，右侧 x=30 起是信息栏。
  *
  * <p>操作：方向键 / WASD 移动，R 重开。没有鼠标（上游 ArcadeGui 不转发鼠标事件）。
- * 关闭 GUI 后上游方块实体仍会 tick，所以 {@link #frame(long)} 开头检查
- * {@code Minecraft.getInstance().screen == null} 直接返回，相当于暂停。
+ * 关闭 GUI 后上游方块实体仍会 tick，由排行榜基类检查当前街机界面并暂停。
  *
  * <p>实现要点：
  * <ul>
@@ -27,7 +26,7 @@ import net.minecraft.client.Minecraft;
  *   <li>迷宫第 14 行左右两端开口，做环绕传送。</li>
  * </ul>
  */
-public final class PacmanGame extends ArcadeGame {
+public final class PacmanGame extends RankedArcadeGame {
 
     // ---------------------------------------------------------------- 迷宫与屏幕布局
 
@@ -174,12 +173,13 @@ public final class PacmanGame extends ArcadeGame {
     private long modeEnd;
 
     public PacmanGame(ArcadeScreen s, ArcadeTileEntity te) {
-        super(s, te);
+        super(s, te, ArcadeGameId.PACMAN);
     }
 
     @Override
     public void start() {
         super.start();
+        resetLeaderboard();
         this.score = 0;
         this.lives = START_LIVES;
         this.level = 1;
@@ -194,7 +194,7 @@ public final class PacmanGame extends ArcadeGame {
     @Override
     public void frame(long time) {
         // 关闭 GUI 后游戏对象仍会被方块实体 tick：直接当暂停。
-        if (Minecraft.getInstance().screen == null) {
+        if (leaderboardFrame(time)) {
             return;
         }
         this.now = time;
@@ -235,6 +235,9 @@ public final class PacmanGame extends ArcadeGame {
         }
 
         this.render(time);
+        if (this.state == State.GAME_OVER) {
+            finishLeaderboard(this.score, true);
+        }
     }
 
     private void beginPlay(long time) {
@@ -612,8 +615,12 @@ public final class PacmanGame extends ArcadeGame {
 
     @Override
     public void onKeyPressed(int key) {
+        if (leaderboardKeyPressed(key)) {
+            return;
+        }
         super.onKeyPressed(key);
         if (key == KEY_R) {
+            resetLeaderboard();
             this.score = 0;
             this.lives = START_LIVES;
             this.level = 1;

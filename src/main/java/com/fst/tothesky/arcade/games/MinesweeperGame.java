@@ -4,11 +4,10 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Random;
 
-import com.mrh0.buildersaddition.arcade.ArcadeGame;
+import com.fst.tothesky.arcade.RankedArcadeGame;
+import com.fst.tothesky.arcade.leaderboard.ArcadeGameId;
 import com.mrh0.buildersaddition.arcade.ArcadeScreen;
 import com.mrh0.buildersaddition.tileentity.ArcadeTileEntity;
-
-import net.minecraft.client.Minecraft;
 
 /**
  * Minesweeper for the Builders Crafts & Additions arcade cabinet.
@@ -22,7 +21,7 @@ import net.minecraft.client.Minecraft;
  * iterative queue (no recursion). Controls: arrows/WASD move the cursor,
  * space/enter digs, F toggles a flag, R restarts the game.</p>
  */
-public final class MinesweeperGame extends ArcadeGame {
+public final class MinesweeperGame extends RankedArcadeGame {
 
     private static final int BOARD_SIZE = 16;
     private static final int BOARD_LEFT = 4;
@@ -76,7 +75,7 @@ public final class MinesweeperGame extends ArcadeGame {
     private int elapsedSeconds;
 
     public MinesweeperGame(ArcadeScreen s, ArcadeTileEntity te) {
-        super(s, te);
+        super(s, te, ArcadeGameId.MINESWEEPER);
     }
 
     @Override
@@ -87,7 +86,7 @@ public final class MinesweeperGame extends ArcadeGame {
 
     @Override
     public void frame(long time) {
-        if (Minecraft.getInstance().screen == null) {
+        if (leaderboardFrame(time)) {
             return;
         }
         currentTick = time;
@@ -106,6 +105,9 @@ public final class MinesweeperGame extends ArcadeGame {
 
     @Override
     public void onKeyPressed(int key) {
+        if (leaderboardKeyPressed(key)) {
+            return;
+        }
         super.onKeyPressed(key);
         if (key == KEY_R) {
             reset();
@@ -132,9 +134,13 @@ public final class MinesweeperGame extends ArcadeGame {
         drawBoard();
         drawInfo();
         drawStatus();
+        if (dead || won) {
+            finishLeaderboard(elapsedSeconds, won);
+        }
     }
 
     private void reset() {
+        resetLeaderboard();
         Arrays.fill(mines, false);
         Arrays.fill(nearby, 0);
         Arrays.fill(revealed, false);
@@ -172,6 +178,7 @@ public final class MinesweeperGame extends ArcadeGame {
         }
         if (!minesPlaced) {
             placeMines(cursorX, cursorY);
+            startTick = currentTick;
         }
         if (mines[index]) {
             dead = true;

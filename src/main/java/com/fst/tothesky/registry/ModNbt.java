@@ -17,10 +17,8 @@ import java.util.List;
 /**
  * 1.20.1 的 NBT 数据键与读写工具（替代 1.21 的数据组件注册）。
  *
- * <p>饺子相关的键沿用旧 KubeJS 脚本的**根标签**写法（{@code filling} / {@code author}），
- * 而非过渡版 1.20.1 移植用的 {@code dumpling_*} 前缀：RiaFST 4 的
- * {@code dumpling_making.js} 仍在读写 {@code item.nbt.filling} 等键，键名必须一致，
- * 否则脚本与模组会各自看到一份不同的数据。旧前缀只作为读取时的兼容分支保留。
+ * <p>饺子沿用 KubeJS 的根标签 {@code filling} / {@code author}，
+ * 兼容过渡版移植的 {@code dumpling_*} 前缀。
  */
 public final class ModNbt {
     /** 饺子的馅料（单个物品栈，挂在物品根标签下） */
@@ -80,12 +78,37 @@ public final class ModNbt {
 
     /** 读取馅料物品栈；无馅料返回 EMPTY */
     public static ItemStack getFilling(ItemStack stack) {
+        return readFilling(fillingTag(stack));
+    }
+
+    @Nullable
+    public static CompoundTag fillingTag(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag == null) {
+        return tag == null ? null : compoundOf(tag, DUMPLING_FILLING, DUMPLING_FILLING_LEGACY);
+    }
+
+    /** KubeJS 的馅料只有 id 和 tag，直接交给 ItemStack.of 会被当成数量为 0。 */
+    public static ItemStack readFilling(@Nullable CompoundTag filling) {
+        if (filling == null || !filling.contains("id", Tag.TAG_STRING)) {
             return ItemStack.EMPTY;
         }
-        CompoundTag filling = compoundOf(tag, DUMPLING_FILLING, DUMPLING_FILLING_LEGACY);
-        return filling == null ? ItemStack.EMPTY : ItemStack.of(filling);
+        CompoundTag stack = filling.copy();
+        stack.putByte("Count", (byte) 1);
+        // 脚本对无标签物品也写入 tag:{}，返还时应能与原物品堆叠。
+        if (stack.getCompound("tag").isEmpty()) {
+            stack.remove("tag");
+        }
+        return ItemStack.of(stack);
+    }
+
+    /** 保持原脚本的列表 SNBT（整盘命名种子），有 ForgeCaps 时也一并保存。 */
+    private static CompoundTag saveFilling(ItemStack filling) {
+        CompoundTag entry = filling.save(new CompoundTag());
+        entry.remove("Count");
+        if (!entry.contains("tag")) {
+            entry.put("tag", new CompoundTag());
+        }
+        return entry;
     }
 
     /** 写入馅料（数量恒为 1） */
@@ -94,7 +117,7 @@ public final class ModNbt {
             stack.removeTagKey(DUMPLING_FILLING);
             return;
         }
-        stack.getOrCreateTag().put(DUMPLING_FILLING, filling.copyWithCount(1).save(new CompoundTag()));
+        stack.getOrCreateTag().put(DUMPLING_FILLING, saveFilling(filling));
     }
 
     /** 读取厨师名；无记录返回 null */

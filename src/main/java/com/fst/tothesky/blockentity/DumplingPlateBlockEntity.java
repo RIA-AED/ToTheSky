@@ -1,6 +1,7 @@
 package com.fst.tothesky.blockentity;
 
 import com.fst.tothesky.registry.ModBlockEntities;
+import com.fst.tothesky.registry.ModNbt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -57,7 +58,7 @@ public class DumplingPlateBlockEntity extends BlockEntity {
             return ItemStack.EMPTY;
         }
         Tag entry = list.get(index);
-        return entry instanceof CompoundTag compound ? ItemStack.of(compound) : ItemStack.EMPTY;
+        return entry instanceof CompoundTag compound ? ModNbt.readFilling(compound) : ItemStack.EMPTY;
     }
 
     /**
